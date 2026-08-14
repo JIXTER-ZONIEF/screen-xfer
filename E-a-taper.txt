@@ -1,0 +1,34 @@
+E.java - listing a taper a la main
+29 lignes, 2377 caracteres
+Les numeros et le caractere | ne font PAS partie du code.
+Le code commence apres "| ". Respecter la casse et les espaces.
+
+ 1| import java.awt.*;import java.awt.event.*;import java.io.*;import java.util.zip.CRC32;import javax.swing.*;
+ 2| public class E extends JPanel implements KeyListener{
+ 3| static byte[] d;static int B=4,M=40,cols,rows,cap,n,i;
+ 4| static void g(int w,int h){cols=(w-2*M-4*B)/B;rows=(h-2*M-4*B)/B;cap=cols*rows/8-11;if(cap>65535)cap=65535;n=(d.length+cap-1)/cap;}
+ 5| static byte[] f(int k){byte[] f=new byte[cols*rows/8];int p=k*cap,l=d.length-p;if(l>cap)l=cap;
+ 6|  f[0]=(byte)165;f[1]=(byte)(k>>8);f[2]=(byte)k;f[3]=(byte)(n>>8);f[4]=(byte)n;f[5]=(byte)(l>>8);f[6]=(byte)l;
+ 7|  System.arraycopy(d,p,f,7,l);CRC32 c=new CRC32();c.update(f,0,7+l);long v=c.getValue();
+ 8|  f[7+l]=(byte)(v>>>24);f[8+l]=(byte)(v>>>16);f[9+l]=(byte)(v>>>8);f[10+l]=(byte)v;return f;}
+ 9| static void r(Graphics g,int k,int w,int h){byte[] f=f(k);int ow=cols*B+4*B,oh=rows*B+4*B;
+10|  g.setColor(Color.WHITE);g.fillRect(0,0,w,h);g.setColor(Color.BLACK);g.fillRect(M,M,ow,oh);
+11|  g.setColor(Color.WHITE);g.fillRect(M+B,M+B,ow-2*B,oh-2*B);g.setColor(Color.BLACK);
+12|  for(int y=0;y<rows;y++)for(int x=0;x<cols;x++){int t=y*cols+x;if(t>=f.length*8)break;
+13|   if(((f[t>>3]>>(7-(t&7)))&1)!=0)g.fillRect(M+2*B+x*B,M+2*B+y*B,B,B);}
+14|  g.setColor(new Color(200,200,200));g.drawString((k+1)+"/"+n,M,M+oh+14);}
+15| public void paintComponent(Graphics g){r(g,i,getWidth(),getHeight());}
+16| public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k==27)System.exit(0);
+17|  if((k==32||k==39)&&i<n-1)i++;else if(k==37&&i>0)i--;repaint();}
+18| public void keyReleased(KeyEvent e){}public void keyTyped(KeyEvent e){}
+19| public static void main(String[] a)throws Exception{if(a.length<1){System.out.println("java E <fichier> [bloc]");return;}
+20|  if(a.length>1)B=Integer.parseInt(a[1]);File s=new File(a[0]);d=new byte[(int)s.length()];
+21|  DataInputStream in=new DataInputStream(new FileInputStream(s));in.readFully(d);in.close();
+22|  Dimension z=Toolkit.getDefaultToolkit().getScreenSize();g(z.width,z.height);
+23|  CRC32 c=new CRC32();c.update(d);
+24|  System.out.println("grille "+cols+" "+rows+"   "+cap+" octets/image   "+n+" images");
+25|  System.out.println("CRC32 source = "+Long.toHexString(c.getValue()));
+26|  JFrame fr=new JFrame();fr.setUndecorated(true);E p=new E();fr.setContentPane(p);
+27|  fr.addKeyListener(p);fr.setDefaultCloseOperation(3);
+28|  GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().setFullScreenWindow(fr);
+29|  fr.setVisible(true);fr.requestFocus();}}
